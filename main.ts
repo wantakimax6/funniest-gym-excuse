@@ -28,13 +28,16 @@ const excuse =
 
 // Validate one candidate entry line and return its character count.
 // The scorer accepts UTF-8 text of 1 to 200 characters, a single
-// line, not only whitespace. Every failure names the rule that
-// broke, so a bad line tells the author exactly what to fix instead
-// of failing silently.
+// line, not only whitespace, and free of control characters (a stray
+// tab or escape would break the one-line display). Every failure
+// names the rule that broke, so a bad line tells the author exactly
+// what to fix instead of failing silently.
+const MAX_CHARS = 200;
+
 function validateEntry(text: string): number {
   const chars = [...text].length;
-  if (chars < 1 || chars > 200) {
-    throw new Error(`excuse must be 1-200 characters, got ${chars}`);
+  if (chars < 1 || chars > MAX_CHARS) {
+    throw new Error(`excuse must be 1-${MAX_CHARS} characters, got ${chars}`);
   }
   if (text.trim().length === 0) {
     throw new Error("excuse must not be only whitespace");
@@ -48,14 +51,23 @@ function validateEntry(text: string): number {
   if (text.includes("  ")) {
     throw new Error("excuse must have no double spaces");
   }
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001f\u007f]/.test(text)) {
+    throw new Error("excuse must contain no control characters");
+  }
   return chars;
 }
 
 const chars = validateEntry(excuse);
 
 // The grading sandbox mounts the repo read-only, so never write under it.
-const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
-mkdirSync(outDir, { recursive: true });
-const outPath = join(outDir, "entry.txt");
-writeFileSync(outPath, excuse, "utf8");
-console.log(`wrote ${chars}-character entry to ${outPath}`);
+function writeEntry(text: string, charCount: number): string {
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+  mkdirSync(outDir, { recursive: true });
+  const outPath = join(outDir, "entry.txt");
+  writeFileSync(outPath, text, "utf8");
+  console.log(`wrote ${charCount}-character entry to ${outPath}`);
+  return outPath;
+}
+
+writeEntry(excuse, chars);

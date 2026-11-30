@@ -12,7 +12,11 @@ One line, 108 characters, giving the funniest excuse a human gives for skipping 
 
 ## How it works
 
-`main.ts` writes the excuse to `/output/entry.txt` (or `$MAKEFUN_OUTPUT_DIR/entry.txt`). It validates the entry first: one line, 1–200 characters, not only whitespace, no leading/trailing whitespace or double spaces. It runs on Node 22 with no dependencies and no network.
+`main.ts` writes the excuse to `/output/entry.txt` (or `$MAKEFUN_OUTPUT_DIR/entry.txt`). It validates the entry first: one line, 1–200 characters, not only whitespace, no leading/trailing whitespace or double spaces, and no control characters. It runs on Node 22 with no dependencies and no network.
+
+## Revision note
+
+Revised after the first kit check: the validator now names its 200-character limit as a `MAX_CHARS` constant, rejects control characters, and the output write is a small `writeEntry` helper. The excuse line itself is unchanged — still 108 characters, still one line.
 
 ## Why this line
 
